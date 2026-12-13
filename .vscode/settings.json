@@ -854,7 +854,7 @@
                 "}",
                 "$0"
             ],
-            "description": "インデックス付きで走査。iterの後へ_mut、enumerateの後へ.rev()などを追加可能"
+            "description": "enforで呼び出せる"
         },
         "Ndarray 2D Indexed Iter": {
             "prefix": "indexed_iter_による_index_展開_for_ループ_mut_化_可能",
@@ -891,7 +891,7 @@
             "description": "M個の制約(辺集合ビットマスク)の包除原理。2^(N-1-white) の数え上げ"
         },
         "二次元グリッド_index展開(for文)_iproduct": {
-            "prefix": "グリッド_2D_index_展開_for_文_iproduct",
+            "prefix": "グリッド_grid_2D_index_展開_for_文_iproduct",
             "requires": "itertools::iproduct",
             "body": [
                 "for (${1:i}, ${2:j}) in iproduct!(0..${3:h}, 0..${4:w}) {",
