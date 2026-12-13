@@ -47,7 +47,8 @@ use cargo_snippet::snippet;
 #[snippet("range_二分探索")]
 #[snippet("binary_search")]
 trait RangeSearch<T> {
-    /// 述語が最初に false になる要素の、範囲の先頭からの添字を返す（`slice::partition_point` と同じ）。
+    /// trueの個数 = 初めてfalseになるindexを返す。（`slice::partition_point` と同じ）。
+    /// 【値そのものではない】。値が欲しいときは添字 = 値となる(0..)を使うかstart+indexで求める
     /// 全 true なら範囲の長さ、全 false と空範囲なら 0。
     fn partition_point(&self, pred: impl FnMut(T) -> bool) -> usize;
 
