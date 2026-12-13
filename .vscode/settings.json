@@ -989,6 +989,15 @@
             ],
             "description": "要素を指定した区切り文字で連結して出力"
         },
+        "長さとJoinして解答を出力": {
+            "prefix": "ans_len_join",
+            "requires": "itertools::Itertools",
+            "body": [
+                "let 解答 = $1;",
+                "println!(\"{} {}\", 解答.len(), 解答.into_iter().join(\" \"));"
+            ],
+            "description": "要素数と、要素を空白区切りで連結したものを1行で出力"
+        },
         "グリッド座標と一次元indexの相互変換": {
             "prefix": [
                 "idx",
