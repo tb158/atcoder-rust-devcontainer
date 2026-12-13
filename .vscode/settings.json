@@ -137,7 +137,7 @@
             "requires": "itertools::Itertools",
             "body": [
                 "// [0..x)[0..y)の長方形領域の和を累積和[x][y]で表す",
-                "let mut 累積和 = vec![vec![0usize; ${receiver}[0].len() + 1]; ${receiver}.len() + 1];",
+                "let mut 累積和 = vec![vec![0; ${receiver}[0].len() + 1]; ${receiver}.len() + 1];",
                 "for (i, j) in (0..${receiver}.len()).cartesian_product(0..${receiver}[0].len()) {",
                 "    累積和[i + 1][j + 1] = 累積和[i + 1][j] + 累積和[i][j + 1] - 累積和[i][j] + ${receiver}[i][j];",
                 "}",
@@ -936,7 +936,6 @@
                 "{",
                 "    dbg!($1);",
                 "}",
-                "$0"
             ],
             "description": "debug_assertions cfg dbg block"
         },
@@ -1546,7 +1545,6 @@
                 "${1:dp}[[${5:0, 0}]] = ${6:Some(0)};",
                 "",
                 "for ${7:item} in ${8:items} {",
-                "    ${1:dp}_next.fill(${4:None});",
                 "    for (${9:(i, j)}, &${10:dp値}) in ${1:dp}.indexed_iter() {",
                 "        let Some(${10:dp値}) = ${10:dp値} else { continue };",
                 "        ${11:dp_next[[i, j]] = dp_next[[i, j]].max(Some(dp値 + 1));}",
@@ -1554,6 +1552,7 @@
                 "        }}",
                 "    }",
                 "    std::mem::swap(&mut ${1:dp}, &mut ${1:dp}_next);",
+                "    ${1:dp}_next.fill(${4:None});",
                 "}"
             ],
             "description": "ndarray の ArrayN で dp/dp_next を回す DP の骨格 ※最小化問題でOptionはNG"
