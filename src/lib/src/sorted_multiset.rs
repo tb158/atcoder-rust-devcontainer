@@ -176,6 +176,23 @@ impl<T: Ord + Copy> Default for ソート済み多重集合<T> {
     }
 }
 
+#[snippet("ソート済み_多重集合")]
+#[snippet("OrderedMultiset")]
+#[snippet("SortedMultiset")]
+#[snippet("ソート済み_インデックスアクセス可")]
+impl<T: Ord + Copy> FromIterator<T> for ソート済み多重集合<T> {
+    /// `ソート済み多重集合::from_iter(a)` / `.collect()` でまとめて作る。全部並べ替えて閾値の半分ずつ
+    /// バケットに詰めるので `O(N log N)`（1 個ずつ [`Self::insert`] するより速い）。
+    fn from_iter<I: IntoIterator<Item = T>>(iter: I) -> Self {
+        let mut 全部: Vec<T> = iter.into_iter().collect();
+        全部.sort_unstable();
+        Self {
+            長さ: 全部.len(),
+            バケット: 全部.chunks(Self::分割閾値 / 2).map(<[T]>::to_vec).collect(),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -243,6 +260,43 @@ mod tests {
         assert!(!s.remove(5));
         s.insert(-3);
         assert_eq!((s.first(), s.last()), (Some(-3), Some(-3)));
+    }
+
+    #[test]
+    fn まとめて構築() {
+        let s = ソート済み多重集合::from_iter([3isize, 1, 3, 2]);
+        assert_eq!(s.iter().collect::<Vec<_>>(), vec![1, 2, 3, 3]);
+        let 空: ソート済み多重集合<isize> = std::iter::empty().collect();
+        assert!(空.is_empty() && 空.バケット.is_empty());
+
+        let mut seed = 0x5eed_c011u64;
+        let mut 乱数 = || {
+            seed = seed
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            (seed >> 33) as isize % 1000
+        };
+        let 元: Vec<isize> = (0..5000).map(|_| 乱数()).collect();
+        let mut s: ソート済み多重集合<_> = 元.iter().copied().collect();
+        let mut オラクル = 元.clone();
+        オラクル.sort_unstable();
+        不変条件を確認(&s);
+        assert!(s.バケット.len() > 1);
+        assert!(s.iter().eq(オラクル.iter().copied()));
+        // 構築後も挿入・削除で不変条件が保たれる
+        for _ in 0..3000 {
+            let x = 乱数();
+            s.insert(x);
+            let p = オラクル.partition_point(|&y| y < x);
+            オラクル.insert(p, x);
+        }
+        for _ in 0..6000 {
+            let x = オラクル.remove(乱数() as usize % オラクル.len());
+            assert!(s.remove(x));
+        }
+        不変条件を確認(&s);
+        assert!(s.iter().eq(オラクル.iter().copied()));
+        assert_eq!(s.nth(オラクル.len() / 2), オラクル[オラクル.len() / 2]);
     }
 
     #[test]

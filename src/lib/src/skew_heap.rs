@@ -106,6 +106,22 @@ impl<T: Ord> スキューヒープ<T> {
     }
 }
 
+#[snippet("スキュー_ヒープ")]
+#[snippet("SkewHeap")]
+#[snippet("マージ_可能_ヒープ")]
+#[snippet("併合_可能_ヒープ")]
+#[snippet("meldable_ヒープ")]
+impl<T: Ord> FromIterator<T> for スキューヒープ<T> {
+    /// `スキューヒープ::from_iter(a)` / `.collect()` でまとめて作る。1 個ずつ [`Self::push`] する。
+    fn from_iter<I: IntoIterator<Item = T>>(iter: I) -> Self {
+        let mut ヒープ = Self::new();
+        for v in iter {
+            ヒープ.push(v);
+        }
+        ヒープ
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -127,6 +143,19 @@ mod tests {
         }
         assert_eq!(出, vec![1, 2, 3, 4, 5]);
         assert!(h.is_empty());
+    }
+
+    #[test]
+    fn まとめて構築() {
+        let mut h = スキューヒープ::from_iter([5, 1, 3, 2, 4]);
+        assert_eq!(h.len(), 5);
+        let mut 出 = Vec::new();
+        while let Some(x) = h.pop() {
+            出.push(x);
+        }
+        assert_eq!(出, vec![1, 2, 3, 4, 5]);
+        let h: スキューヒープ<i32> = std::iter::empty().collect();
+        assert!(h.is_empty() && h.peek().is_none());
     }
 
     #[test]

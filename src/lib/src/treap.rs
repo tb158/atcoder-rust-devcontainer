@@ -230,6 +230,25 @@ where
     }
 }
 
+#[snippet("陰的_Treap")]
+#[snippet("ImplicitTreap")]
+#[snippet("Treap")]
+#[snippet("区間_反転")]
+#[snippet("挿入_削除_可能_配列")]
+impl<T> FromIterator<T> for 陰的Treap<T>
+where
+    T: Copy + Default + std::ops::Add<Output = T>,
+{
+    /// `陰的Treap::from_iter(a)` / `.collect()` でまとめて作る。順に [`Self::push`] する。
+    fn from_iter<I: IntoIterator<Item = T>>(iter: I) -> Self {
+        let mut t = Self::new();
+        for v in iter {
+            t.push(v);
+        }
+        t
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -245,6 +264,20 @@ mod tests {
         assert_eq!(t.get(3), 40);
         assert_eq!(t.sum(0..4), 100);
         assert_eq!(t.sum(1..3), 50);
+    }
+
+    #[test]
+    fn まとめて構築() {
+        let mut t = 陰的Treap::from_iter([10isize, 20, 30, 40]);
+        assert_eq!(t.len(), 4);
+        assert_eq!(
+            (0..4).map(|i| t.get(i)).collect::<Vec<_>>(),
+            vec![10, 20, 30, 40]
+        );
+        let mut t: 陰的Treap<isize> = (1..=100).collect();
+        assert_eq!(t.sum(..), 5050);
+        let t: 陰的Treap<isize> = std::iter::empty().collect();
+        assert_eq!(t.len(), 0);
     }
 
     #[test]
